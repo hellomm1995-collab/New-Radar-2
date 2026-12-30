@@ -1,0 +1,37 @@
+name: Extract Project ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o ArduinoLiveRadar_GitHub_Ready.zip -d extracted
+
+      - name: Move project files
+        run: |
+          cp -r extracted/ArduinoLiveRadar_GitHub/. .
+          rm -rf extracted
+          rm -f ArduinoLiveRadar_GitHub_Ready.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Arduino Radar project" || echo "No changes"
+          git push
